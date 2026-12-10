@@ -1,4 +1,6 @@
 import { VersionInfo } from '@start9labs/start-sdk'
+import { settingsJson } from '../fileModels/settings.json'
+import { i18n } from '../i18n'
 
 export const current = VersionInfo.of({
   version: '0.3.15:0',
@@ -7,7 +9,6 @@ export const current = VersionInfo.of({
 
 **Changes**
 
-- Requires StartOS 0.4.3 or newer
 - Bitcoin Roots is supported, next to Bitcoin Core and Knots
 - While the scan is up to date, the status bar is a single line
 - On phones, the header, the tabs and the status line stay at the top of the screen
@@ -17,14 +18,13 @@ export const current = VersionInfo.of({
 
 **Fixes**
 
-- A settings file that cannot be read is restored to its defaults, and the Set Web Password task asks for a new password
+- Damaged settings are saved aside and rebuilt. Set Web Password asks for a new password. Scans that used different spam rules keep their results until the rules are confirmed.
 
 Release notes of [0.3.15](https://github.com/MarkSierra/BitcoinMonetaryView/releases/tag/v0.3.15)`,
     de_DE: `Monetary View auf 0.3.15 aktualisiert.
 
 **Änderungen**
 
-- Erfordert StartOS 0.4.3 oder neuer
 - Bitcoin Roots wird unterstützt, neben Bitcoin Core und Knots
 - Solange der Scan auf dem neuesten Stand ist, ist die Statusleiste eine einzige Zeile
 - Auf Smartphones bleiben Kopfzeile, Tabs und Statuszeile oben am Bildschirm
@@ -34,14 +34,13 @@ Release notes of [0.3.15](https://github.com/MarkSierra/BitcoinMonetaryView/rele
 
 **Behoben**
 
-- Eine Einstellungsdatei, die nicht gelesen werden kann, wird auf die Standardwerte zurückgesetzt, und die Aufgabe Web-Passwort festlegen fragt nach einem neuen Passwort
+- Beschädigte Einstellungen werden separat gespeichert und neu erstellt. Die Aufgabe Web-Passwort festlegen fordert ein neues Passwort an. Ergebnisse mit abweichenden Spam-Regeln bleiben erhalten, bis die Regeln bestätigt werden.
 
 Versionshinweise zu [0.3.15](https://github.com/MarkSierra/BitcoinMonetaryView/releases/tag/v0.3.15)`,
     es_ES: `Monetary View actualizado a 0.3.15.
 
 **Cambios**
 
-- Requiere StartOS 0.4.3 o posterior
 - Bitcoin Roots es compatible, junto a Bitcoin Core y Knots
 - Mientras el escaneo está al día, la barra de estado ocupa una sola línea
 - En los móviles, la cabecera, las pestañas y la línea de estado se quedan en la parte superior de la pantalla
@@ -51,14 +50,13 @@ Versionshinweise zu [0.3.15](https://github.com/MarkSierra/BitcoinMonetaryView/r
 
 **Correcciones**
 
-- Un archivo de ajustes que no se puede leer se restablece a sus valores predeterminados, y la tarea Establecer contraseña web pide una contraseña nueva
+- Se guarda una copia de los ajustes dañados antes de reconstruirlos. La tarea Establecer contraseña web pide una contraseña nueva. Los resultados obtenidos con reglas de spam distintas se conservan hasta que se confirmen las reglas.
 
 Notas de la versión [0.3.15](https://github.com/MarkSierra/BitcoinMonetaryView/releases/tag/v0.3.15)`,
     fr_FR: `Monetary View mis à jour vers 0.3.15.
 
 **Changements**
 
-- Nécessite StartOS 0.4.3 ou plus récent
 - Bitcoin Roots est pris en charge, en plus de Bitcoin Core et Knots
 - Tant que l’analyse est à jour, la barre d’état tient sur une seule ligne
 - Sur les téléphones, l’en-tête, les onglets et la ligne d’état restent en haut de l’écran
@@ -68,14 +66,13 @@ Notas de la versión [0.3.15](https://github.com/MarkSierra/BitcoinMonetaryView/
 
 **Corrections**
 
-- Un fichier de réglages illisible est remis à ses valeurs par défaut, et la tâche Définir le mot de passe web demande un nouveau mot de passe
+- Les réglages endommagés sont sauvegardés, puis recréés. La tâche Définir le mot de passe web demande un nouveau mot de passe. Les résultats obtenus avec d’autres règles de spam sont conservés jusqu’à la confirmation des règles.
 
 Notes de version de [0.3.15](https://github.com/MarkSierra/BitcoinMonetaryView/releases/tag/v0.3.15)`,
     pl_PL: `Zaktualizowano Monetary View do 0.3.15.
 
 **Zmiany**
 
-- Wymaga StartOS 0.4.3 lub nowszego
 - Obsługiwany jest Bitcoin Roots, obok Bitcoin Core i Knots
 - Gdy skanowanie jest aktualne, pasek stanu zajmuje jedną linię
 - Na telefonach nagłówek, karty i linia stanu zostają u góry ekranu
@@ -85,12 +82,21 @@ Notes de version de [0.3.15](https://github.com/MarkSierra/BitcoinMonetaryView/r
 
 **Poprawki**
 
-- Plik ustawień, którego nie da się odczytać, jest przywracany do wartości domyślnych, a zadanie Ustaw hasło do interfejsu prosi o nowe hasło
+- Uszkodzone ustawienia są zapisywane osobno i odtwarzane. Zadanie Ustaw hasło do interfejsu prosi o nowe hasło. Wyniki uzyskane przy innych regułach spamu pozostają zachowane do czasu potwierdzenia reguł.
 
 Informacje o wydaniu [0.3.15](https://github.com/MarkSierra/BitcoinMonetaryView/releases/tag/v0.3.15)`,
   },
   migrations: {
     up: async () => {},
-    down: async () => {},
+    down: async () => {
+      const settings = await settingsJson.read().once()
+      if (settings?.carrier_policy == null) {
+        throw new Error(
+          i18n(
+            'Confirm the scan rules with Spam Rules before downgrading Monetary View.',
+          ),
+        )
+      }
+    },
   },
 })
